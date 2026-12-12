@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14532d">
+  <title>Telugu Quiz & GK</title>
+  <style>
+    :root { --green:#14532d; --green2:#16a34a; --bg:#f1f5f9; --ink:#172033; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:linear-gradient(135deg,#14532d,#16a34a); color:white; padding:25px 18px 30px; border-radius:0 0 25px 25px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    h1 { font-size:25px; margin:0 0 6px; }
+    header p { margin:0; opacity:.9; font-size:14px; }
+    button, select { font:inherit; }
+    .lang { background:white; color:var(--green); border:0; border-radius:20px; padding:9px 12px; font-weight:700; }
+    main { max-width:650px; margin:0 auto; padding:18px; }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:-8px; }
+    .stat,.panel,.category { background:white; border-radius:16px; padding:16px; box-shadow:0 4px 14px #0f172a0d; }
+    .stat strong { display:block; color:var(--green); font-size:23px; }
+    .stat span { color:#64748b; font-size:13px; }
+    h2 { font-size:19px; margin:24px 0 12px; }
+    .categories { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .category { border:2px solid transparent; text-align:left; cursor:pointer; min-height:100px; }
+    .category:active { border-color:var(--green2); transform:scale(.99); }
+    .emoji { font-size:27px; display:block; margin-bottom:7px; }
+    .category b { display:block; font-size:15px; }
+    .category small { color:#64748b; }
+    .primary { background:var(--green); color:white; border:0; border-radius:12px; padding:13px 18px; width:100%; font-weight:700; cursor:pointer; margin-top:12px; }
+    .secondary { background:#e2e8f0; color:#1e293b; border:0; border-radius:12px; padding:11px 15px; cursor:pointer; }
+    .hidden { display:none !important; }
+    .question-head { display:flex; justify-content:space-between; color:#64748b; font-size:13px; margin-bottom:12px; }
+    .progress { height:8px; background:#e2e8f0; border-radius:20px; overflow:hidden; margin-bottom:20px; }
+    .bar { height:100%; background:var(--green2); width:0; transition:width .2s; }
+    #question { font-size:20px; line-height:1.5; margin:8px 0 18px; }
+    .answer { display:block; width:100%; text-align:left; background:white; border:2px solid #e2e8f0; border-radius:12px; padding:14px; margin:10px 0; cursor:pointer; }
+    .answer.correct { border-color:#16a34a; background:#dcfce7; }
+    .answer.wrong { border-color:#dc2626; background:#fee2e2; }
+    .answer:disabled { color:var(--ink); opacity:1; }
+    #feedback { min-height:25px; font-weight:700; margin:12px 0; }
+    .result { text-align:center; padding:25px 12px; }
+    .result strong { font-size:42px; color:var(--green); display:block; }
+    footer { text-align:center; color:#64748b; font-size:12px; padding:25px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1 id="appTitle">తెలుగు Quiz & GK</h1>
+      <p id="tagline">Learn something new every day!</p>
+    </div>
+    <button class="lang" id="langBtn" onclick="toggleLanguage()">తెలుగు</button>
+  </div>
+</header>
+<main>
+  <section id="home">
+    <div class="stats">
+      <div class="stat"><strong id="bestScore">0</strong><span id="bestLabel">Best score</span></div>
+      <div class="stat"><strong id="played">0</strong><span id="playedLabel">Quizzes played</span></div>
+    </div>
+    <h2 id="chooseTitle">Choose a category</h2>
+    <div class="categories">
+      <button class="category" onclick="startQuiz('gk')"><span class="emoji">🌍</span><b id="gkName">General Knowledge</b><small id="gkSub">ప్రపంచ విషయాలు</small></button>
+      <button class="category" onclick="startQuiz('science')"><span class="emoji">🔬</span><b id="scienceName">Science</b><small id="scienceSub">సైన్స్ ప్రశ్నలు</small></button>
+      <button class="category" onclick="startQuiz('india')"><span class="emoji">🇮🇳</span><b id="indiaName">India GK</b><small id="indiaSub">భారతదేశం</small></button>
+      <button class="category" onclick="startQuiz('math')"><span class="emoji">🧮</span><b id="mathName">Basic Maths</b><small id="mathSub">సులభమైన గణితం</small></button>
+    </div>
+    <p style="color:#64748b;font-size:13px;margin-top:18px" id="homeNote">Choose a category and answer 5 questions.</p>
+  </section>
+
+  <section id="quiz" class="panel hidden">
+    <div class="question-head"><span id="categoryLabel">General Knowledge</span><span><span id="qNumber">1</span>/5</span></div>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <div id="question">Question appears here</div>
+    <div id="answers"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">Next question</button>
+  </section>
+
+  <section id="result" class="panel hidden result">
+    <div style="font-size:48px">🏆</div>
+    <h2 id="resultTitle">Quiz completed!</h2>
+    <strong id="finalScore">0/5</strong>
+    <p id="resultMessage">Good effort!</p>
+    <button class="primary" onclick="goHome()" id="homeBtn">Back to home</button>
+    <button class="secondary" onclick="startQuiz(currentCategory)" id="retryBtn">Try again</button>
+  </section>
+</main>
+<footer>Telugu Quiz & GK • Learn • Practice • Improve</footer>
+
+<script>
+const questions = {
+  gk: [
+    {q:"Which is the largest ocean in the world? / ప్రపంచంలో అతిపెద్ద మహాసముద్రం ఏది?", a:["Atlantic / అట్లాంటిక్","Pacific / పసిఫిక్","Indian / హిందూ","Arctic / ఆర్కిటిక్"], c:1},
+    {q:"How many days are there in a leap year? / లీపు సంవత్సరంలో ఎన్ని రోజులు ఉంటాయి?", a:["365","366","364","360"], c:1},
+    {q:"Which planet is called the Red Planet? / ఎర్ర గ్రహం అని దేనిని పిలుస్తారు?", a:["Venus / శుక్రుడు","Mars / అంగారకుడు","Jupiter / గురుడు","Mercury / బుధుడు"], c:1},
+    {q:"What is the boiling point of water at sea level? / సముద్ర మట్టం వద్ద నీటి మరుగు ఉష్ణోగ్రత ఎంత?", a:["50°C","75°C","100°C","120°C"], c:2},
+    {q:"Which animal is the tallest in the world? / ప్రపంచంలో ఎత్తైన జంతువు ఏది?", a:["Elephant / ఏనుగు","Giraffe / జిరాఫీ","Camel / ఒంటె","Horse / గుర్రం"], c:1}
+  ],
+  science: [
+    {q:"Which gas do plants absorb? / మొక్కలు ఏ వాయువును గ్రహిస్తాయి?", a:["Oxygen / ఆక్సిజన్","Carbon dioxide / కార్బన్ డై ఆక్సైడ్","Nitrogen / నైట్రోజన్","Hydrogen / హైడ్రోజన్"], c:1},
+    {q:"What is H₂O commonly called? / H₂Oను సాధారణంగా ఏమంటారు?", a:["Salt / ఉప్పు","Water / నీరు","Oxygen / ఆక్సిజన్","Sugar / చక్కెర"], c:1},
+    {q:"Which part of a plant makes food? / మొక్క ఆహారాన్ని తయారు చేసే భాగం ఏది?", a:["Root / వేరు","Leaf / ఆకు","Flower / పువ్వు","Stem / కాండం"], c:1},
+    {q:"How many legs does an insect have? / కీటకానికి ఎన్ని కాళ్లు ఉంటాయి?", a:["4","6","8","10"], c:1},
+    {q:"Which organ pumps blood? / రక్తాన్ని పంప్ చేసే అవయవం ఏది?", a:["Lungs / ఊపిరితిత్తులు","Brain / మెదడు","Heart / గుండె","Kidney / మూత్రపిండం"], c:2}
+  ],
+  india: [
+    {q:"What is the capital of India? / భారతదేశ రాజధాని ఏది?", a:["Mumbai / ముంబై","New Delhi / న్యూఢిల్లీ","Hyderabad / హైదరాబాద్","Chennai / చెన్నై"], c:1},
+    {q:"What is the national animal of India? / భారత జాతీయ జంతువు ఏది?", a:["Lion / సింహం","Tiger / పులి","Elephant / ఏనుగు","Leopard / చిరుత"], c:1},
+    {q:"Which is the largest Indian state by area? / విస్తీర్ణంలో అతిపెద్ద భారత రాష్ట్రం ఏది?", a:["Uttar Pradesh / ఉత్తరప్రదేశ్","Maharashtra / మహారాష్ట్ర","Rajasthan / రాజస్థాన్","Madhya Pradesh / మధ్యప్రదేశ్"], c:2},
+    {q:"What is the currency of India? / భారతదేశ కరెన్సీ ఏది?", a:["Dollar / డాలర్","Rupee / రూపాయి","Euro / యూరో","Yen / యెన్"], c:1},
+    {q:"Which city is known as the Pink City? / పింక్ సిటీగా ప్రసిద్ధి చెందిన నగరం ఏది?", a:["Jaipur / జైపూర్","Kolkata / కోల్‌కతా","Pune / పుణె","Surat / సూరత్"], c:0}
+  ],
+  math: [
+    {q:"What is 12 × 8? / 12 × 8 ఎంత?", a:["86","96","108","90"], c:1},
+    {q:"What is half of 150? / 150లో సగం ఎంత?", a:["50","65","75","85"], c:2},
+    {q:"What is 25 + 37? / 25 + 37 ఎంత?", a:["52","62","72","82"], c:1},
+    {q:"How many sides does a hexagon have? / షడ్భుజికి ఎన్ని భుజాలు ఉంటాయి?", a:["5","6","7","8"], c:1},
+    {q:"What is 9²? / 9 వర్గం ఎంత?", a:["18","72","81","99"], c:2}
+  ]
+};
+const labels = {
+  en:{tag:"Learn something new every day!",best:"Best score",played:"Quizzes played",choose:"Choose a category",next:"Next question",done:"Quiz completed!",good:"Good effort! Keep learning.",great:"Excellent! Well done!",home:"Back to home",retry:"Try again",note:"Choose a category and answer 5 questions.",cats:{gk:"General Knowledge",science:"Science",india:"India GK",math:"Basic Maths"}},
+  te:{tag:"ప్రతి రోజు కొత్త విషయం నేర్చుకోండి!",best:"ఉత్తమ స్కోరు",played:"ఆడిన క్విజ్‌లు",choose:"ఒక విభాగాన్ని ఎంచుకోండి",next:"తదుపరి ప్రశ్న",done:"క్విజ్ పూర్తయింది!",good:"మంచి ప్రయత్నం! నేర్చుకుంటూ ఉండండి.",great:"అద్భుతం! చాలా బాగుంది!",home:"మొదటి పేజీకి వెళ్లండి",retry:"మళ్లీ ప్రయత్నించండి",note:"ఒక విభాగాన్ని ఎంచుకుని 5 ప్రశ్నలకు సమాధానం ఇవ్వండి.",cats:{gk:"జనరల్ నాలెడ్జ్",science:"సైన్స్",india:"భారతదేశ GK",math:"ప్రాథమిక గణితం"}}
+};
+let lang="en", currentCategory="gk", current=0, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function toggleLanguage(){lang=lang==="en"?"te":"en";renderLanguage();}
+function renderLanguage(){
+ const t=labels[lang]; $("langBtn").textContent=lang==="en"?"తెలుగు":"English";
+ $("tagline").textContent=t.tag;$("bestLabel").textContent=t.best;$("playedLabel").textContent=t.played;
+ $("chooseTitle").textContent=t.choose;$("homeNote").textContent=t.note;$("nextBtn").textContent=t.next;
+ $("resultTitle").textContent=t.done;$("homeBtn").textContent=t.home;$("retryBtn").textContent=t.retry;
+ $("gkName").textContent=t.cats.gk;$("scienceName").textContent=t.cats.science;$("indiaName").textContent=t.cats.india;$("mathName").textContent=t.cats.math;
+ $("bestScore").textContent=localStorage.getItem("tqBest")||0;$("played").textContent=localStorage.getItem("tqPlayed")||0;
+}
+function startQuiz(cat){currentCategory=cat;current=0;score=0;locked=false;$("home").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+ const list=questions[currentCategory], item=list[current];locked=false;
+ $("categoryLabel").textContent=labels[lang].cats[currentCategory];$("qNumber").textContent=current+1;
+ $("progressBar").style.width=(current/list.length*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";$("feedback").textContent="";$("nextBtn").classList.add("hidden");
+ item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+answer;b.onclick=()=>chooseAnswer(i);$("answers").appendChild(b);});
+}
+function chooseAnswer(index){
+ if(locked)return;locked=true;const item=questions[currentCategory][current];const buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("correct");if(i===index&&i!==item.c)b.classList.add("wrong");});
+ if(index===item.c){score++;$("feedback").textContent=lang==="en"?"✓ Correct!":"✓ సరైన సమాధానం!";}
+ else $("feedback").textContent=(lang==="en"?"Correct answer: ":"సరైన సమాధానం: ")+item.a[item.c];
+ $("nextBtn").classList.remove("hidden");$("nextBtn").textContent=current===4?(lang==="en"?"See result":"ఫలితం చూడండి"):labels[lang].next;
+}
+function nextQuestion(){if(!locked)return;if(current<4){current++;showQuestion();}else finishQuiz();}
+function finishQuiz(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=score+"/5";
+ $("progressBar").style.width="100%";$("resultMessage").textContent=score>=4?labels[lang].great:labels[lang].good;
+ const best=Math.max(Number(localStorage.getItem("tqBest")||0),score);localStorage.setItem("tqBest",best);localStorage.setItem("tqPlayed",Number(localStorage.getItem("tqPlayed")||0)+1);
+ $("bestScore").textContent=best;$("played").textContent=localStorage.getItem("tqPlayed");
+}
+function goHome(){$("result").classList.add("hidden");$("home").classList.remove("hidden");}
+renderLanguage();
+</script>
+</body>
+</html>
